@@ -1,0 +1,57 @@
+
+> LOAD data/airport_flights.csv
+Loaded 1000 flights from data/airport_flights.csv (0 row(s) rejected)
+
+> CHECK_CONFLICT R1 "2026-11-27 09:00" "2026-11-27 09:05"
+predecessor: F910078 2026-11-27 08:59-09:04
+successor:   BA10079 2026-11-27 09:06-09:11
+CONFLICT with: F910078 2026-11-27 08:59-09:04
+
+> EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1
+======================================================================================
+EMERGENCY_INSERT EM90001 R1 [2026-11-27 09:00, 2026-11-27 09:05)
+--------------------------------------------------------------------------------------
+flight   pri old interval            new interval            status        delay
+EM90001  1   2026-11-27 09:00-09:05  -                       NOT_INSERTED      0
+Affected IDs (1): EM90001
+Totals: affected=1 delayed=0 cancelled=0 total_delay_minutes=0
+Conflicts: F910078
+Earliest feasible later slot: 2026-11-27 23:20
+Note: not inserted; repeat the command with ACCEPT to take the offered slot
+======================================================================================
+
+> LIST_RUNWAY R1 "2026-11-27 08:55" "2026-11-27 09:10"
+  F910078  F9  MIA->PHX R1 [2026-11-27 08:59, 2026-11-27 09:04) pri=3 SCHEDULED
+  BA10079  BA  ORD->BOS R1 [2026-11-27 09:06, 2026-11-27 09:11) pri=1 SCHEDULED
+2 flight(s) on R1
+
+> EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1 ACCEPT
+======================================================================================
+EMERGENCY_INSERT EM90001 R1 [2026-11-27 09:00, 2026-11-27 09:05)
+--------------------------------------------------------------------------------------
+flight   pri old interval            new interval            status        delay
+EM90001  1   2026-11-27 09:00-09:05  2026-11-27 23:20-23:25  SCHEDULED       860
+Affected IDs (1): EM90001
+Totals: affected=1 delayed=0 cancelled=0 total_delay_minutes=0
+Conflicts: F910078
+Earliest feasible later slot: 2026-11-27 23:20
+Note: inserted at the offered slot; no existing flight was moved
+======================================================================================
+
+> FIND EM90001
+EM90001  EM  JFK->BOS R1 [2026-11-27 23:20, 2026-11-27 23:25) pri=1 SCHEDULED
+  original [2026-11-27 23:20, 2026-11-27 23:25)  duration=5 min  delay=0 min  hash probes=3
+  BST neighbours on R1: previous=AC10200 2026-11-27 23:13-23:18; next=none
+
+> STATS
+Source: data/airport_flights.csv   flights in registry: 1001
+Status: SCHEDULED=1001  DELAYED=0  CANCELLED=0
+  R1: active=201  BST height=15
+  R2: active=200  BST height=14
+  R3: active=200  BST height=13
+  R4: active=200  BST height=15
+  R5: active=200  BST height=13
+Hash: p=2305843009213693951 a=736681097588286490 b=2193646641555496794 m=2048
+      encoding: Horner base 131 mod 2305843009213693951
+      size=1001 tombstones=0 load_factor=0.4888 collisions=471 resizes=7 avg_probes=2.2064
+Consistency: OK

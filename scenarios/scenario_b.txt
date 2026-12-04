@@ -1,0 +1,10 @@
+# Scenario B - EMERGENCY_INSERT, from a fresh load
+LOAD data/airport_flights.csv
+CHECK_CONFLICT R1 "2026-11-27 09:00" "2026-11-27 09:05"
+# 1) report conflict and offer the earliest feasible later slot (nothing inserted)
+EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1
+LIST_RUNWAY R1 "2026-11-27 08:55" "2026-11-27 09:10"
+# 2) accept the offered slot; existing flights are not moved
+EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1 ACCEPT
+FIND EM90001
+STATS

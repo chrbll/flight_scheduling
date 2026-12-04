@@ -1,0 +1,82 @@
+
+> LOAD data/airport_flights.csv
+Loaded 1000 flights from data/airport_flights.csv (0 row(s) rejected)
+
+> MASS_CANCEL "2026-11-27 14:00" "2026-11-27 15:00"
+======================================================================================
+MASS_CANCEL [2026-11-27 14:00, 2026-11-27 15:00) all runways
+--------------------------------------------------------------------------------------
+flight   pri old interval            new interval            status        delay
+AA10121  3   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10122  2   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10123  2   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10124  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610125  2   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10126  3   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10127  3   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910128  1   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10129  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10321  2   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10322  3   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10323  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10324  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610325  2   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10326  3   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10327  1   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910328  3   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10329  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10521  2   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10522  3   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10523  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10524  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610525  3   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10526  2   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10527  2   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910528  1   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10529  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10721  1   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10722  2   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10723  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10724  1   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610725  3   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10726  2   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10727  1   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910728  2   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10729  1   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10921  1   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10922  1   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10923  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10924  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610925  2   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10926  1   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10927  3   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910928  3   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10929  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+Affected IDs (45): AA10121, DL10122, UA10123, WN10124, B610125, AS10126, NK10127, F910128, BA10129, AA10321, DL10322, UA10323, WN10324, B610325, AS10326, NK10327, F910328, BA10329, AA10521, DL10522, UA10523, WN10524, B610525, AS10526, NK10527, F910528, BA10529, AA10721, DL10722, UA10723, WN10724, B610725, AS10726, NK10727, F910728, BA10729, AA10921, DL10922, UA10923, WN10924, B610925, AS10926, NK10927, F910928, BA10929
+Totals: affected=45 delayed=0 cancelled=45 total_delay_minutes=0
+Conflicts: none
+======================================================================================
+
+> FIND AA10721
+AA10721  AA  ATL->SFO R4 [2026-11-27 14:00, 2026-11-27 14:05) pri=1 CANCELLED
+  original [2026-11-27 14:00, 2026-11-27 14:05)  duration=5 min  delay=0 min  hash probes=1
+
+> STATS
+Source: data/airport_flights.csv   flights in registry: 1000
+Status: SCHEDULED=955  DELAYED=0  CANCELLED=45
+  R1: active=191  BST height=14
+  R2: active=191  BST height=14
+  R3: active=191  BST height=13
+  R4: active=191  BST height=15
+  R5: active=191  BST height=13
+Hash: p=2305843009213693951 a=736681097588286490 b=2193646641555496794 m=2048
+      encoding: Horner base 131 mod 2305843009213693951
+      size=1000 tombstones=0 load_factor=0.4883 collisions=470 resizes=7 avg_probes=2.2034
+Consistency: OK
+
+> ANALYZE
+Disruption load per 5-minute bucket on 2026-11-27 (288 buckets; DELAYED/CANCELLED flights by ORIGINAL start)
+  non-zero buckets: #168@14:00=5, #169@14:05=5, #170@14:10=5, #172@14:20=5, #173@14:25=5, #175@14:35=5, #176@14:40=5, #177@14:45=5, #179@14:55=5
+Max disruption window (divide & conquer): buckets 168..179 = [2026-11-27 14:00, 2026-11-27 15:00), total load 45
+O(n^2) reference: (168, 179, 45)  D&C: (168, 179, 45)  match: True
+Recurrence T(n) = 2T(n/2) + O(n) -> Theta(n log n); reference is Theta(n^2).

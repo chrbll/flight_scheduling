@@ -1,0 +1,281 @@
+
+> LOAD data/airport_flights.csv
+Loaded 1000 flights from data/airport_flights.csv (0 row(s) rejected)
+
+> STATS
+Source: data/airport_flights.csv   flights in registry: 1000
+Status: SCHEDULED=1000  DELAYED=0  CANCELLED=0
+  R1: active=200  BST height=15
+  R2: active=200  BST height=14
+  R3: active=200  BST height=13
+  R4: active=200  BST height=15
+  R5: active=200  BST height=13
+Hash: p=2305843009213693951 a=736681097588286490 b=2193646641555496794 m=2048
+      encoding: Horner base 131 mod 2305843009213693951
+      size=1000 tombstones=0 load_factor=0.4883 collisions=470 resizes=7 avg_probes=2.204
+Consistency: OK
+
+> LIST_RUNWAY R1 "2026-11-27 08:50" "2026-11-27 09:30"
+  NK10077  NK  BOS->MIA R1 [2026-11-27 08:52, 2026-11-27 08:57) pri=2 SCHEDULED
+  F910078  F9  MIA->PHX R1 [2026-11-27 08:59, 2026-11-27 09:04) pri=3 SCHEDULED
+  BA10079  BA  ORD->BOS R1 [2026-11-27 09:06, 2026-11-27 09:11) pri=1 SCHEDULED
+  AC10080  AC  SEA->DEN R1 [2026-11-27 09:13, 2026-11-27 09:18) pri=2 SCHEDULED
+  AA10081  AA  SEA->DEN R1 [2026-11-27 09:20, 2026-11-27 09:25) pri=1 SCHEDULED
+  DL10082  DL  PHX->LAS R1 [2026-11-27 09:27, 2026-11-27 09:32) pri=1 SCHEDULED
+6 flight(s) on R1
+
+> FIND BA10079
+BA10079  BA  ORD->BOS R1 [2026-11-27 09:06, 2026-11-27 09:11) pri=1 SCHEDULED
+  original [2026-11-27 09:06, 2026-11-27 09:11)  duration=5 min  delay=0 min  hash probes=1
+  BST neighbours on R1: previous=F910078 2026-11-27 08:59-09:04; next=AC10080 2026-11-27 09:13-09:18
+
+> FIND NOPE123
+ERROR: flight 'NOPE123' not found
+
+> CHECK_CONFLICT R1 "2026-11-27 09:25" "2026-11-27 09:27"
+predecessor: AA10081 2026-11-27 09:20-09:25
+successor:   DL10082 2026-11-27 09:27-09:32
+NO CONFLICT: interval is free
+
+> CHECK_CONFLICT R2 "2026-11-27 09:25" "2026-11-27 09:27"
+predecessor: AA10281 2026-11-27 09:20-09:25
+successor:   DL10282 2026-11-27 09:27-09:32
+NO CONFLICT: interval is free
+
+> ADD TS00001 TS ATL BOS R1 "2026-11-27 23:20" "2026-11-27 23:30" 2
+Added TS00001  TS  ATL->BOS R1 [2026-11-27 23:20, 2026-11-27 23:30) pri=2 SCHEDULED
+
+> ADD TS00002 TS ATL BOS R1 "2026-11-27 23:25" "2026-11-27 23:35" 2
+ERROR: CONFLICT: TS00002 overlaps TS00001 on R1
+
+> RESCHEDULE TS00001 "2026-11-27 23:40"
+Rescheduled TS00001: 2026-11-27 23:20-23:30 -> 2026-11-27 23:40-23:50 on R1, status DELAYED, delay 20 min
+
+> CANCEL TS00001
+Cancelled TS00001 (was 2026-11-27 23:40-23:50 on R1); record kept with status CANCELLED
+
+> REMOVE TS00001
+Removed TS00001 from registry (tombstone left) and runway BST
+
+> FIND TS00001
+ERROR: flight 'TS00001' not found
+
+> SORT_PRIORITY 8
+Counting sort on priority (k=3): 1000 flights, counts p1=349 p2=314 p3=337
+  pri=1  DL10872  (input position 1)
+  pri=1  WN10084  (input position 4)
+  pri=1  AA10841  (input position 7)
+  pri=1  NK10727  (input position 8)
+  pri=1  F910398  (input position 9)
+  pri=1  AC10840  (input position 12)
+  pri=1  AS10076  (input position 22)
+  pri=1  UA10643  (input position 24)
+Stability example (priority 1, input positions in order): DL10872@1, WN10084@4, AA10841@7
+Stable: True
+
+> SORT_ID 8 BOTH
+NUMERIC radix sort: 1000 flights, lexicographic order verified: True
+  AA10001 AA10011 AA10021 AA10031 AA10041 AA10051 AA10061 AA10071
+CHAR radix sort: 1000 flights, lexicographic order verified: True
+  AA10001 AA10011 AA10021 AA10031 AA10041 AA10051 AA10061 AA10071
+NUMERIC and CHAR results identical: True
+
+> MATRIX
+Airports (N=14, lexicographic): ATL BOS CLT DEN DFW IAD JFK LAS LAX MIA ORD PHX SEA SFO
+A = origin->destination flight counts
+      ATL BOS CLT DEN DFW IAD JFK LAS LAX MIA ORD PHX SEA SFO
+ATL     0   5   4   4   8   7   5   5   8   2   6   3   7   4
+BOS     5   0   5   8   7   8   9   5   6   6  12   6   1   4
+CLT     5   3   0   4   8   6   5  11   7   7   2   7   5   3
+DEN    11   1   9   0   3   7   7   5   3   3   4   7   6   6
+DFW     2   5   5   6   0   6   4   9   1   7   5   4   4   5
+IAD     6   4   7   5   7   0   5   7   9   4   4   4   9   8
+JFK     8   7   2   5   8   2   0   6   5   4   8  10   2   9
+LAS     3   3   2   7   4   7   3   0   5   3   4   3   4   4
+LAX     7   4   7   3   4   5   4  10   0  10   3   7   5   7
+MIA     6   3   4  10   4   4   2   7   1   0   6   7   7   5
+ORD     2  11   6   9   7   5   3   2  10   6   0   8   9   8
+PHX     5   3   4   8   4   2   5   9   5   4   9   0   5   5
+SEA     4   3   3   8   5   7   6   6   3   5   8   7   0   5
+SFO     6   6   2   6   3   6   6   5   7   7   5   2   8   0
+A x A = two-leg route-count proxy (not passengers, not timed connections)
+      ATL BOS CLT DEN DFW IAD JFK LAS LAX MIA ORD PHX SEA SFO
+ATL   349 292 311 401 329 342 310 435 317 380 351 386 329 381
+BOS   422 412 384 468 425 373 321 499 435 390 367 466 488 486
+CLT   352 286 323 447 331 362 306 435 310 329 411 355 363 393
+DEN   311 329 252 426 420 345 308 465 421 337 383 355 387 362
+DFW   336 244 258 393 337 321 286 340 342 265 336 338 337 321
+IAD   384 326 310 455 380 452 363 501 350 421 420 427 370 379
+JFK   333 327 341 473 351 418 376 449 394 380 418 332 424 355
+LAS   292 215 268 279 259 251 253 340 257 261 270 288 290 292
+LAX   351 298 273 492 391 392 334 446 396 310 426 364 403 353
+MIA   326 265 297 366 327 365 333 367 360 305 347 321 343 331
+ORD   488 276 393 490 400 464 455 600 357 459 529 452 392 419
+PHX   337 311 299 388 346 387 296 355 346 327 314 398 360 361
+SEA   368 316 328 406 353 329 302 407 378 317 350 363 410 389
+SFO   354 272 326 409 373 357 308 412 319 312 388 415 331 401
+Strassen (cutoff=2, padded to next power of two) equals classical: True
+
+> PERFECT_HASH
+FKS perfect hash of 20 rule ids, p=10007, level-1 a=1952 b=5234 m=20 (found after 1 draw(s))
+  bucket sizes s_j: [1, 2, 1, 2, 2, 1, 2, 0, 0, 0, 1, 1, 1, 2, 0, 0, 1, 0, 1, 2]
+  storage: level-1 20 + level-2 sum(s_j^2)=32 = 52 slots (bound 4n=80), 43 parameter ints
+  level-2 draws per bucket: [1, 4, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1]
+  lookup 101: PRESENT (bucket 6, slot 2)
+  lookup 157: PRESENT (bucket 1, slot 3)
+  lookup 283: PRESENT (bucket 5, slot 0)
+  lookup 100: absent (bucket 14, slot None)
+  lookup 150: absent (bucket 11, slot 0)
+  lookup 284: absent (bucket 17, slot None)
+
+> TRACE ON
+TRACE ON
+
+> CHECK_CONFLICT R1 "2026-11-27 09:20" "2026-11-27 09:25"
+[bst R1] predecessor of 09:20/ path=22:03/AC10190 > 09:41/WN10084 > 06:04/UA10053 > 08:45/AS10076 > 09:06/BA10079 > 09:13/AC10080 > 09:20/AA10081 -> 09:13/AC10080
+[bst R1] successor of 09:20/ path=22:03/AC10190 > 09:41/WN10084 > 06:04/UA10053 > 08:45/AS10076 > 09:06/BA10079 > 09:13/AC10080 > 09:20/AA10081 -> 09:20/AA10081
+[bst R1] range [09:20, 09:25) -> 1 node(s)
+[bst R1] check [09:20, 09:25): pred=09:13/AC10080..09:18 succ=09:20/AA10081 -> CONFLICT AA10081
+predecessor: AC10080 2026-11-27 09:13-09:18
+successor:   AA10081 2026-11-27 09:20-09:25
+CONFLICT with: AA10081 2026-11-27 09:20-09:25
+
+> FIND AA10081
+[hash] get 'AA10081': code=331026560441190 home=61 probes=1 found at 61
+AA10081  AA  SEA->DEN R1 [2026-11-27 09:20, 2026-11-27 09:25) pri=1 SCHEDULED
+  original [2026-11-27 09:20, 2026-11-27 09:25)  duration=5 min  delay=0 min  hash probes=1
+[hash] get 'AA10081': code=331026560441190 home=61 probes=1 found at 61
+[bst R1] predecessor of 09:20/AA10081 path=22:03/AC10190 > 09:41/WN10084 > 06:04/UA10053 > 08:45/AS10076 > 09:06/BA10079 > 09:13/AC10080 > 09:20/AA10081 -> 09:13/AC10080
+[bst R1] successor of 09:20/AA10081 path=22:03/AC10190 > 09:41/WN10084 > 06:04/UA10053 > 08:45/AS10076 > 09:06/BA10079 > 09:13/AC10080 > 09:20/AA10081 > 09:34/UA10083 > 09:27/DL10082 -> 09:27/DL10082
+  BST neighbours on R1: previous=AC10080 2026-11-27 09:13-09:18; next=DL10082 2026-11-27 09:27-09:32
+
+> SORT_PRIORITY 3
+[sort] counting sort on priority: counts=[349, 314, 337] starts=[0, 349, 663]
+Counting sort on priority (k=3): 1000 flights, counts p1=349 p2=314 p3=337
+  pri=1  DL10872  (input position 1)
+  pri=1  WN10084  (input position 4)
+  pri=1  AA10841  (input position 7)
+Stability example (priority 1, input positions in order): DL10872@1, WN10084@4, AA10841@7
+Stable: True
+
+> TRACE OFF
+TRACE OFF
+
+> LOAD data/airport_flights.csv
+Loaded 1000 flights from data/airport_flights.csv (0 row(s) rejected)
+
+> RUNWAY_CLOSURE R1 "2026-11-27 09:00" "2026-11-27 11:00"
+======================================================================================
+RUNWAY_CLOSURE R1 [2026-11-27 09:00, 2026-11-27 11:00)
+--------------------------------------------------------------------------------------
+flight   pri old interval            new interval            status        delay
+BA10079  1   2026-11-27 09:06-09:11  2026-11-27 11:00-11:05  DELAYED         114
+AA10081  1   2026-11-27 09:20-09:25  -                       CANCELLED         0
+DL10082  1   2026-11-27 09:27-09:32  -                       CANCELLED         0
+WN10084  1   2026-11-27 09:41-09:46  -                       CANCELLED         0
+AS10086  1   2026-11-27 09:55-10:00  -                       CANCELLED         0
+DL10092  1   2026-11-27 10:37-10:42  -                       CANCELLED         0
+UA10093  1   2026-11-27 10:44-10:49  -                       CANCELLED         0
+B610095  1   2026-11-27 10:58-11:03  -                       CANCELLED         0
+AC10080  2   2026-11-27 09:13-09:18  -                       CANCELLED         0
+B610085  2   2026-11-27 09:48-09:53  -                       CANCELLED         0
+BA10089  2   2026-11-27 10:16-10:21  -                       CANCELLED         0
+AC10090  2   2026-11-27 10:23-10:28  -                       CANCELLED         0
+WN10094  2   2026-11-27 10:51-10:56  -                       CANCELLED         0
+F910078  3   2026-11-27 08:59-09:04  -                       CANCELLED         0
+UA10083  3   2026-11-27 09:34-09:39  -                       CANCELLED         0
+NK10087  3   2026-11-27 10:02-10:07  -                       CANCELLED         0
+F910088  3   2026-11-27 10:09-10:14  -                       CANCELLED         0
+AA10091  3   2026-11-27 10:30-10:35  -                       CANCELLED         0
+Affected IDs (18): BA10079, AA10081, DL10082, WN10084, AS10086, DL10092, UA10093, B610095, AC10080, B610085, BA10089, AC10090, WN10094, F910078, UA10083, NK10087, F910088, AA10091
+Totals: affected=18 delayed=1 cancelled=17 total_delay_minutes=114
+Conflicts: none
+Note: order: priority, original start, flight_id; candidate starts from closure end in 5-minute steps on the same runway; max delay 120 min else CANCELLED; unaffected flights never move
+======================================================================================
+
+> LOAD data/airport_flights.csv
+Loaded 1000 flights from data/airport_flights.csv (0 row(s) rejected)
+
+> EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1
+======================================================================================
+EMERGENCY_INSERT EM90001 R1 [2026-11-27 09:00, 2026-11-27 09:05)
+--------------------------------------------------------------------------------------
+flight   pri old interval            new interval            status        delay
+EM90001  1   2026-11-27 09:00-09:05  -                       NOT_INSERTED      0
+Affected IDs (1): EM90001
+Totals: affected=1 delayed=0 cancelled=0 total_delay_minutes=0
+Conflicts: F910078
+Earliest feasible later slot: 2026-11-27 23:20
+Note: not inserted; repeat the command with ACCEPT to take the offered slot
+======================================================================================
+
+> LOAD data/airport_flights.csv
+Loaded 1000 flights from data/airport_flights.csv (0 row(s) rejected)
+
+> MASS_CANCEL "2026-11-27 14:00" "2026-11-27 15:00"
+======================================================================================
+MASS_CANCEL [2026-11-27 14:00, 2026-11-27 15:00) all runways
+--------------------------------------------------------------------------------------
+flight   pri old interval            new interval            status        delay
+AA10121  3   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10122  2   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10123  2   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10124  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610125  2   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10126  3   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10127  3   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910128  1   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10129  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10321  2   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10322  3   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10323  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10324  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610325  2   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10326  3   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10327  1   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910328  3   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10329  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10521  2   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10522  3   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10523  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10524  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610525  3   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10526  2   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10527  2   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910528  1   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10529  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10721  1   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10722  2   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10723  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10724  1   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610725  3   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10726  2   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10727  1   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910728  2   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10729  1   2026-11-27 14:56-15:01  -                       CANCELLED         0
+AA10921  1   2026-11-27 14:00-14:05  -                       CANCELLED         0
+DL10922  1   2026-11-27 14:07-14:12  -                       CANCELLED         0
+UA10923  1   2026-11-27 14:14-14:19  -                       CANCELLED         0
+WN10924  2   2026-11-27 14:21-14:26  -                       CANCELLED         0
+B610925  2   2026-11-27 14:28-14:33  -                       CANCELLED         0
+AS10926  1   2026-11-27 14:35-14:40  -                       CANCELLED         0
+NK10927  3   2026-11-27 14:42-14:47  -                       CANCELLED         0
+F910928  3   2026-11-27 14:49-14:54  -                       CANCELLED         0
+BA10929  3   2026-11-27 14:56-15:01  -                       CANCELLED         0
+Affected IDs (45): AA10121, DL10122, UA10123, WN10124, B610125, AS10126, NK10127, F910128, BA10129, AA10321, DL10322, UA10323, WN10324, B610325, AS10326, NK10327, F910328, BA10329, AA10521, DL10522, UA10523, WN10524, B610525, AS10526, NK10527, F910528, BA10529, AA10721, DL10722, UA10723, WN10724, B610725, AS10726, NK10727, F910728, BA10729, AA10921, DL10922, UA10923, WN10924, B610925, AS10926, NK10927, F910928, BA10929
+Totals: affected=45 delayed=0 cancelled=45 total_delay_minutes=0
+Conflicts: none
+======================================================================================
+
+> STATS
+Source: data/airport_flights.csv   flights in registry: 1000
+Status: SCHEDULED=955  DELAYED=0  CANCELLED=45
+  R1: active=191  BST height=14
+  R2: active=191  BST height=14
+  R3: active=191  BST height=13
+  R4: active=191  BST height=15
+  R5: active=191  BST height=13
+Hash: p=2305843009213693951 a=736681097588286490 b=2193646641555496794 m=2048
+      encoding: Horner base 131 mod 2305843009213693951
+      size=1000 tombstones=0 load_factor=0.4883 collisions=470 resizes=7 avg_probes=2.204
+Consistency: OK

@@ -1,0 +1,6 @@
+# Scenario C - MASS_CANCEL on all runways, from a fresh load
+LOAD data/airport_flights.csv
+MASS_CANCEL "2026-11-27 14:00" "2026-11-27 15:00"
+FIND AA10721
+STATS
+ANALYZE
